@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0f">
+<title>CALI TRACKER v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c26;--surface3:#222230;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --accent:#c8f562;--accent2:#7c6aff;--accent3:#ff6b6b;--accent4:#ffb347;
+  --text:#f0f0f0;--muted:#5a5a6e;
+  --font-mono:'Space Mono',monospace;--font-body:'Noto Sans Thai',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden}
+body{max-width:430px;margin:0 auto;min-height:100vh}
+
+/* ── HEADER ── */
+.header{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--font-mono);font-size:10px;color:var(--accent);letter-spacing:3px}
+.profile-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:10px;color:var(--muted)}
+
+/* ── GOAL ── */
+.goal-card{margin:12px 20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+.goal-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(200,245,98,0.1),transparent 70%);pointer-events:none}
+.goal-label{font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-mono);margin-bottom:4px}
+.goal-title{font-size:19px;font-weight:700;margin-bottom:2px}
+.goal-sub{font-size:10px;color:var(--muted);margin-bottom:8px}
+.goal-bar{background:rgba(255,255,255,0.06);border-radius:4px;height:5px;margin-bottom:4px}
+.goal-fill{height:5px;border-radius:4px;background:var(--accent);transition:width .6s ease}
+.goal-pct{font-family:var(--font-mono);font-size:10px;color:var(--accent)}
+
+/* ── PAGES ── */
+.page{display:none;padding:0 20px 100px}
+.page.active{display:block}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(10,10,15,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:10px 20px 22px}
+.bnav{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:9px;font-family:var(--font-body);transition:color .2s}
+.bnav.active{color:var(--accent)}
+.bnav-icon{font-size:20px;line-height:1}
+
+/* ── CHIPS ── */
+.chips-row{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.chips-row::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:11px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;text-align:center}
+.chip.active{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:500}
+.chip.lv-active{background:rgba(200,245,98,0.12);border-color:var(--accent);color:var(--accent)}
+.chip.rest-chip{opacity:.4}
+
+/* ── EXERCISE CARD ── */
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:8px}
+.ex-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
+.ex-name{font-size:13px;font-weight:500;flex:1;line-height:1.3}
+.ex-tag{font-size:9px;padding:2px 7px;border-radius:20px;font-family:var(--font-mono);margin-left:6px;flex-shrink:0;border:1px solid}
+.tag-cali{background:rgba(124,106,255,0.15);color:#a899ff;border-color:rgba(124,106,255,0.2)}
+.tag-weight{background:rgba(255,107,107,0.12);color:#ff9090;border-color:rgba(255,107,107,0.2)}
+.tag-skill{background:rgba(200,245,98,0.12);color:#b8e050;border-color:rgba(200,245,98,0.2)}
+.ex-meta{display:flex;gap:8px;font-size:11px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.ex-sets{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.set-box{width:34px;height:34px;border-radius:7px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);cursor:pointer;font-family:var(--font-mono);transition:all .15s;background:transparent;user-select:none}
+.set-box.done{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.ex-actions{display:flex;gap:5px;align-items:center}
+.ex-actions input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12px;color:var(--text);font-family:var(--font-body);min-width:0}
+.ex-actions input::placeholder{color:var(--muted)}
+.btn-sm{padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:11px;cursor:pointer;white-space:nowrap;font-family:var(--font-body);flex-shrink:0}
+.btn-vid{background:rgba(255,0,0,0.1);border-color:rgba(255,60,60,0.2);color:#ff7070}
+.btn-timer{background:rgba(200,245,98,0.1);border-color:rgba(200,245,98,0.2);color:var(--accent)}
+.btn-edit-ex{background:rgba(255,179,71,0.1);border-color:rgba(255,179,71,0.2);color:var(--accent4)}
+
+/* ── ADD EX BUTTON ── */
+.add-ex-btn{width:100%;padding:12px;background:transparent;border:1.5px dashed var(--border2);border-radius:12px;color:var(--muted);font-size:12px;cursor:pointer;font-family:var(--font-body);margin-bottom:8px;transition:all .2s}
+.add-ex-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ── MODAL BACKDROP ── */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;align-items:flex-end;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal-sheet{background:var(--surface);border-radius:18px 18px 0 0;width:100%;max-width:430px;padding:20px 20px 40px;max-height:90vh;overflow-y:auto}
+.modal-sheet::-webkit-scrollbar{display:none}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.field-label{font-size:10px;color:var(--muted);margin-bottom:5px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase}
+.field-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--text);font-family:var(--font-body);margin-bottom:12px;outline:none}
+.field-input:focus{border-color:var(--accent2)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tag-selector{display:flex;gap:6px;margin-bottom:12px}
+.tag-opt{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;text-align:center;font-family:var(--font-body);transition:all .2s}
+.tag-opt.selected-cali{background:rgba(124,106,255,0.15);border-color:#7c6aff;color:#a899ff}
+.tag-opt.selected-weight{background:rgba(255,107,107,0.12);border-color:#ff6b6b;color:#ff9090}
+.tag-opt.selected-skill{background:rgba(200,245,98,0.12);border-color:var(--accent);color:#b8e050}
+.cues-area{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;font-size:12px;color:var(--text);font-family:var(--font-body);resize:none;height:90px;margin-bottom:12px;outline:none}
+.cues-area:focus{border-color:var(--accent2)}
+.modal-hint{font-size:10px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.btn-save{width:100%;padding:12px;background:var(--accent2);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-body);margin-bottom:8px}
+.btn-del{width:100%;padding:10px;background:transparent;border:1px solid rgba(255,107,107,0.3);border-radius:10px;color:var(--accent3);font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.btn-cancel{width:100%;padding:10px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:13px;cursor:pointer;font-family:var(--font-body)}
+
+/* ── TIMER OVERLAY ── */
+.timer-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,15,0.97);z-index:400;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.timer-overlay.show{display:flex}
+.timer-lbl{font-size:11px;color:var(--muted);letter-spacing:2px;font-family:var(--font-mono);margin-bottom:8px}
+.timer-exname{font-size:15px;font-weight:500;margin-bottom:20px;color:var(--text);max-width:280px;line-height:1.4}
+.tmode-row{display:flex;gap:8px;margin-bottom:18px}
+.tmode{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;font-family:var(--font-mono)}
+.tmode.active{background:rgba(200,245,98,0.12);border-color:var(--accent);color:var(--accent)}
+.custom-row{display:flex;gap:8px;margin-bottom:14px;align-items:center;justify-content:center}
+.custom-row input{width:56px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px;color:var(--text);font-size:16px;text-align:center;font-family:var(--font-mono)}
+.custom-row span{font-size:12px;color:var(--muted)}
+.timer-ring{position:relative;width:180px;height:180px;margin-bottom:24px}
+.timer-ring svg{width:180px;height:180px;transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring-bg{stroke:rgba(255,255,255,0.05)}
+.ring-fg{stroke:var(--accent);stroke-dasharray:502;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.ring-fg.purple{stroke:var(--accent2)}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:44px;font-weight:700;color:var(--text)}
+.timer-hint{font-size:11px;color:var(--muted);margin-bottom:18px}
+.timer-btns{display:flex;gap:10px}
+.tbtn{padding:11px 22px;border-radius:10px;font-size:13px;cursor:pointer;font-family:var(--font-body);font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.tbtn.primary{background:var(--accent);color:#0a0a0f;border-color:var(--accent)}
+.tbtn.danger{background:var(--accent3);border-color:var(--accent3);color:#fff}
+
+/* ── VIDEO MODAL ── */
+.video-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.94);z-index:500;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px;overflow-y:auto}
+.video-modal.show{display:flex}
+.video-hdr{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.video-ttl{font-size:14px;font-weight:500}
+.video-close{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text);font-size:12px;cursor:pointer}
+.video-wrap{width:100%;max-width:400px;border-radius:12px;overflow:hidden;background:#000}
+.video-wrap iframe{width:100%;height:215px;border:none;display:block}
+.cue-box{width:100%;max-width:400px;margin-top:12px}
+.cue-title{font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-mono);margin-bottom:6px}
+.cue-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:5px;font-size:11px;color:var(--text);line-height:1.5}
+.cue-dot{display:inline-block;background:rgba(200,245,98,0.15);color:var(--accent);border-radius:4px;padding:1px 5px;font-family:var(--font-mono);font-size:9px;margin-right:5px}
+
+/* ── SKILL PATH ── */
+.skill-node{display:flex;align-items:flex-start;gap:10px;margin-bottom:5px;position:relative}
+.skill-node::before{content:'';position:absolute;left:14px;top:30px;width:1px;height:calc(100% + 2px);background:var(--border)}
+.skill-node:last-child::before{display:none}
+.ndot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--font-mono);flex-shrink:0;background:var(--surface);z-index:1;color:var(--muted)}
+.ndot.done{border-color:var(--accent);color:var(--accent);background:rgba(200,245,98,0.08)}
+.ndot.cur{border-color:var(--accent2);color:var(--accent2);background:rgba(124,106,255,0.12);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(124,106,255,0.3)}50%{box-shadow:0 0 0 5px rgba(124,106,255,0)}}
+.nbody{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 11px;margin-bottom:5px}
+.nname{font-size:12px;font-weight:500;margin-bottom:2px}
+.ndesc{font-size:10px;color:var(--muted);line-height:1.5}
+
+/* ── STATS ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px}
+.stat-val{font-family:var(--font-mono);font-size:22px;font-weight:700;margin-bottom:2px}
+.stat-lbl{font-size:10px;color:var(--muted)}
+.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+.chart-title{font-size:11px;color:var(--muted);margin-bottom:10px}
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:65px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-body{width:100%;border-radius:3px 3px 0 0;min-height:3px}
+.bar-body.cur{background:var(--accent)}
+.bar-body.past{background:var(--accent2)}
+.bar-lbl{font-size:8px;color:var(--muted);font-family:var(--font-mono)}
+.pr-form{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:12px}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pr-field label{font-size:10px;color:var(--muted);display:block;margin-bottom:4px}
+.pr-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px;color:var(--text);font-size:13px;font-family:var(--font-mono)}
+.btn-primary{width:100%;padding:11px;background:var(--accent2);border:none;border-radius:9px;color:#fff;font-size:13px;cursor:pointer;font-family:var(--font-body);font-weight:500;margin-bottom:6px}
+.btn-export{width:100%;padding:11px;background:rgba(200,245,98,0.1);border:1px solid rgba(200,245,98,0.3);border-radius:9px;color:var(--accent);font-size:13px;cursor:pointer;font-family:var(--font-body);font-weight:500}
+
+/* ── LOG ── */
+.log-entry{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.log-date{font-size:10px;color:var(--muted);font-family:var(--font-mono)}
+.log-move{font-size:12px;font-weight:500}
+.log-val{font-family:var(--font-mono);font-size:13px;color:var(--accent)}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:12px;line-height:1.7}
+
+/* ── ROW UTILS ── */
+.row-spread{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-lbl{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 16px;font-size:12px;color:var(--text);opacity:0;transition:all .25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+textarea.field-input{resize:none;height:80px}
+select.field-input{appearance:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">CALI TRACKER v3</div>
+  <div class="profile-chip" id="profileChip">61kg · 178cm</div>
+</div>
+
+<div class="goal-card">
+  <div class="goal-label">Primary Goal</div>
+  <div class="goal-title">Handstand + Hybrid</div>
+  <div class="goal-sub">กรอกท่าเองได้ทุกวัน · Timer · วิดีโอ · Export PDF</div>
+  <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+  <div class="goal-pct" id="goalPct">0% — เริ่มต้นเลย</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav active" onclick="showPage('today')" id="bnav-today"><div class="bnav-icon">⊞</div>วันนี้</button>
+  <button class="bnav" onclick="showPage('edit')" id="bnav-edit"><div class="bnav-icon">✎</div>แก้ท่า</button>
+  <button class="bnav" onclick="showPage('skill')" id="bnav-skill"><div class="bnav-icon">◎</div>Skill</button>
+  <button class="bnav" onclick="showPage('stats')" id="bnav-stats"><div class="bnav-icon">▲</div>สถิติ</button>
+  <button class="bnav" onclick="showPage('log')" id="bnav-log"><div class="bnav-icon">≡</div>บันทึก</button>
+</div>
+
+<!-- ════════════════ TODAY PAGE ════════════════ -->
+<div class="page active" id="page-today">
+  <div class="row-spread">
+    <div class="section-lbl" id="weekLabel">สัปดาห์ที่ 1</div>
+    <div class="chips-row" style="margin:0;gap:5px">
+      <button class="chip lv-active" onclick="setLv(1)" id="lvc1">Lv.1</button>
+      <button class="chip" onclick="setLv(2)" id="lvc2">Lv.2</button>
+      <button class="chip" onclick="setLv(3)" id="lvc3">Lv.3</button>
+      <button class="chip" onclick="setLv(4)" id="lvc4">Lv.4</button>
+    </div>
+  </div>
+  <div class="chips-row" id="dayChips"></div>
+  <div id="exList"></div>
+</div>
+
+<!-- ════════════════ EDIT PAGE ════════════════ -->
+<div class="page" id="page-edit">
+  <div class="row-spread">
+    <div class="section-lbl">จัดการท่าออกกำลังกาย</div>
+  </div>
+  <!-- day + level selectors -->
+  <div style="font-size:10px;color:var(--muted);margin-bottom:5px;font-family:var(--font-mono)">วันที่แก้</div>
+  <div class="chips-row" id="editDayChips"></div>
+  <div style="font-size:10px;color:var(--muted);margin-bottom:5px;font-family:var(--font-mono)">เลเวล</div>
+  <div class="chips-row" id="editLvChips"></div>
+  <div id="editExList"></div>
+  <button class="add-ex-btn" onclick="openAddModal()">+ เพิ่มท่าใหม่</button>
+  <div style="margin-top:6px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px">
+    <div style="font-size:10px;color:var(--accent);font-family:var(--font-mono);letter-spacing:1px;margin-bottom:5px">TIPS</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.7">
+      • YouTube ID คือตัวอักษร 11 หลักหลัง ?v= ในลิงก์<br>
+      • เช่น youtube.com/watch?v=<b style="color:var(--text)">kYSZdTNj5OA</b><br>
+      • Form Cues กรอกทีละบรรทัด (Enter คั่น)
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SKILL PAGE ════════════════ -->
+<div class="page" id="page-skill">
+  <div class="section-lbl" style="margin-bottom:14px">Handstand Skill Path</div>
+  <div style="font-size:10px;color:var(--accent);letter-spacing:1px;font-family:var(--font-mono);margin-bottom:10px">PHASE 1 — Foundation</div>
+  <div class="skill-node"><div class="ndot done" id="sn0">✓</div><div class="nbody"><div class="nname">Wall Plank Hold 60s</div><div class="ndesc">ยืนมือชิดผนัง ลำตัวตรง · เป้า 60s ต่อเนื่อง</div></div></div>
+  <div class="skill-node"><div class="ndot cur" id="sn1">1</div><div class="nbody"><div class="nname">Chest-to-Wall HS 25s</div><div class="ndesc">หันหน้าเข้าผนัง ลำตัวตรง · เป้า 25s × 3</div></div></div>
+  <div class="skill-node"><div class="ndot" id="sn2">2</div><div class="nbody"><div class="nname">Kick-up Freestanding</div><div class="ndesc">เตะขึ้นค้าง ฝึก balance · เป้า 5/5 kick-up</div></div></div>
+  <div class="skill-node"><div class="ndot" id="sn3">3</div><div class="nbody"><div class="nname">Freestanding Hold 5s</div><div class="ndesc">ยืนมือไม่พิงผนัง · เป้า 5s × 5 ครั้ง</div></div></div>
+  <div class="skill-node"><div class="ndot" id="sn4">★</div><div class="nbody" style="border-color:rgba(200,245,98,0.3)"><div class="nname" style="color:var(--accent)">Freestanding HS 30s — GOAL</div><div class="ndesc">ค้าง 30 วินาที full control</div></div></div>
+  <div style="font-size:10px;color:#a899ff;letter-spacing:1px;font-family:var(--font-mono);margin:16px 0 10px">PHASE 2 — Overhead Strength</div>
+  <div class="skill-node"><div class="ndot" id="sh0">A</div><div class="nbody"><div class="nname">Pike PU → HSPU Negative</div><div class="ndesc">Overhead strength · เป้า 5 negatives</div></div></div>
+  <div class="skill-node"><div class="ndot" id="sh1">B</div><div class="nbody"><div class="nname">OHP Barbell 40kg × 5</div><div class="ndesc">Hybrid weight: overhead press</div></div></div>
+  <div class="skill-node"><div class="ndot" id="sh2">C</div><div class="nbody" style="border-color:rgba(200,245,98,0.2)"><div class="nname" style="color:var(--accent)">Strict HSPU 5 × 3 — GOAL</div><div class="ndesc">Wall Handstand Push-up full ROM</div></div></div>
+  <button onclick="advanceSkill()" style="width:100%;margin-top:14px;padding:11px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;cursor:pointer;font-family:var(--font-body)">ผ่าน phase นี้แล้ว — เลื่อนขั้น ↗</button>
+</div>
+
+<!-- ════════════════ STATS PAGE ════════════════ -->
+<div class="page" id="page-stats">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val" id="totalSessions">0</div><div class="stat-lbl">เซสชันทั้งหมด</div></div>
+    <div class="stat-card"><div class="stat-val" id="currentStreak">0</div><div class="stat-lbl">Streak (วัน)</div></div>
+    <div class="stat-card"><div class="stat-val" id="bestPushup">–</div><div class="stat-lbl">Push-up สูงสุด</div></div>
+    <div class="stat-card"><div class="stat-val" id="bestHsEl">–</div><div class="stat-lbl">HS Hold (วินาที)</div></div>
+  </div>
+  <div class="chart-box">
+    <div class="chart-title">Push-up PR รายสัปดาห์</div>
+    <div class="bar-chart" id="pushChart"><div style="font-size:11px;color:var(--muted);margin:auto">ยังไม่มีข้อมูล</div></div>
+  </div>
+  <div class="pr-form">
+    <div style="font-size:13px;font-weight:500;margin-bottom:12px">บันทึก PR สัปดาห์นี้</div>
+    <div class="pr-grid">
+      <div class="pr-field"><label>Push-up (max)</label><input type="number" id="prPu" placeholder="20"></div>
+      <div class="pr-field"><label>Pull-up (max)</label><input type="number" id="prPl" placeholder="8"></div>
+      <div class="pr-field"><label>HS Hold (วินาที)</label><input type="number" id="prHs" placeholder="10"></div>
+      <div class="pr-field"><label>OHP (kg)</label><input type="number" id="prOhp" placeholder="35"></div>
+      <div class="pr-field"><label>Dip (max)</label><input type="number" id="prDip" placeholder="12"></div>
+      <div class="pr-field"><label>น้ำหนักตัว (kg)</label><input type="number" id="prWt" placeholder="61"></div>
+    </div>
+    <textarea id="prNote" class="field-input" placeholder="โน้ตสัปดาห์: ความรู้สึก, เทคนิคที่ดีขึ้น, ปัญหา..." style="margin-bottom:10px"></textarea>
+    <button class="btn-primary" onclick="savePR()">บันทึก PR</button>
+    <button class="btn-export" onclick="exportPDF()">📄 Export PDF สำหรับวิเคราะห์ AI</button>
+  </div>
+</div>
+
+<!-- ════════════════ LOG PAGE ════════════════ -->
+<div class="page" id="page-log">
+  <div class="row-spread" style="margin-bottom:12px">
+    <div style="font-size:13px;font-weight:500">ประวัติการฝึก</div>
+    <button onclick="clearLog()" style="font-size:10px;color:var(--accent3);background:none;border:none;cursor:pointer">ล้างทั้งหมด</button>
+  </div>
+  <div id="logList"></div>
+</div>
+
+<!-- ════════════════ TIMER OVERLAY ════════════════ -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-lbl" id="timerLbl">REST TIMER</div>
+  <div class="timer-exname" id="timerExName"></div>
+  <div class="tmode-row">
+    <button class="tmode active" onclick="setTMode('rest')" id="tm-rest">พัก</button>
+    <button class="tmode" onclick="setTMode('work')" id="tm-work">Hold</button>
+    <button class="tmode" onclick="setTMode('custom')" id="tm-custom">กำหนดเอง</button>
+  </div>
+  <div class="custom-row" id="customRow" style="display:none">
+    <input type="number" id="custMin" value="1" min="0" max="59">
+    <span>นาที</span>
+    <input type="number" id="custSec" value="30" min="0" max="59">
+    <span>วินาที</span>
+  </div>
+  <div class="timer-ring">
+    <svg viewBox="0 0 180 180">
+      <circle class="ring-bg" cx="90" cy="90" r="80"/>
+      <circle class="ring-fg" id="ringFg" cx="90" cy="90" r="80"/>
+    </svg>
+    <div class="timer-num" id="timerNum">1:30</div>
+  </div>
+  <div class="timer-hint" id="timerHint">พักก่อน เซตหน้า</div>
+  <div class="timer-btns">
+    <button class="tbtn primary" id="tStartBtn" onclick="toggleTimer()">เริ่ม</button>
+    <button class="tbtn" onclick="resetTimer()">รีเซ็ต</button>
+    <button class="tbtn danger" onclick="closeTimer()">ปิด</button>
+  </div>
+</div>
+
+<!-- ════════════════ VIDEO MODAL ════════════════ -->
+<div class="video-modal" id="videoModal">
+  <div class="video-hdr">
+    <div class="video-ttl" id="videoTitle">สาธิตท่า</div>
+    <button class="video-close" onclick="closeVideo()">ปิด ×</button>
+  </div>
+  <div class="video-wrap"><iframe id="videoFrame" src="" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div>
+  <div class="cue-box"><div class="cue-title">Form Cues</div><div id="videoCues"></div></div>
+</div>
+
+<!-- ════════════════ ADD/EDIT EXERCISE MODAL ════════════════ -->
+<div class="modal-backdrop" id="exModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">เพิ่มท่าใหม่</div>
+
+    <div class="field-label">ชื่อท่า *</div>
+    <input class="field-input" id="exName" placeholder="เช่น Pike Push-up, OHP, Wall HS Hold">
+
+    <div class="field-label">ประเภท</div>
+    <div class="tag-selector">
+      <button class="tag-opt" id="tag-cali" onclick="selectTag('cali')">Calisthenics</button>
+      <button class="tag-opt" id="tag-weight" onclick="selectTag('weight')">Weight</button>
+      <button class="tag-opt" id="tag-skill" onclick="selectTag('skill')">Skill</button>
+    </div>
+
+    <div class="field-row">
+      <div>
+        <div class="field-label">จำนวนเซต</div>
+        <input class="field-input" id="exSets" type="number" placeholder="3" min="1" max="10">
+      </div>
+      <div>
+        <div class="field-label">Reps / เวลา</div>
+        <input class="field-input" id="exReps" placeholder="10 / 30s / 5/ขา">
+      </div>
+    </div>
+
+    <div class="field-label">เวลาพัก (วินาที)</div>
+    <div class="field-row3" style="margin-bottom:12px">
+      <button class="tag-opt" id="rest-60" onclick="selectRest(60)">60s</button>
+      <button class="tag-opt" id="rest-90" onclick="selectRest(90)">90s</button>
+      <button class="tag-opt" id="rest-120" onclick="selectRest(120)">120s</button>
+    </div>
+
+    <div class="field-label">YouTube Video ID (ไม่บังคับ)</div>
+    <input class="field-input" id="exVid" placeholder="เช่น kYSZdTNj5OA (ตัวอักษรหลัง ?v=)">
+    <div class="modal-hint">วาง URL เต็มก็ได้ ระบบจะดึง ID ให้อัตโนมัติ</div>
+
+    <div class="field-label">Form Cues (กรอกทีละบรรทัด ไม่บังคับ)</div>
+    <textarea class="cues-area" id="exCues" placeholder="มือห่างไหล่&#10;ลำตัวตรงไม่แอ่น&#10;core เกร็งตลอด&#10;หายใจออกตอน push"></textarea>
+
+    <div class="field-label">โน้ตเพิ่มเติม</div>
+    <input class="field-input" id="exNote" placeholder="เช่น ใช้ยางช่วย / ใส่น้ำหนัก 5kg">
+
+    <button class="btn-save" onclick="saveExercise()">บันทึกท่า</button>
+    <button class="btn-del" id="btnDel" onclick="deleteExercise()" style="display:none;margin-bottom:8px">ลบท่านี้</button>
+    <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+const DAYS_META = [
+  {l:'จ',n:'Push Day',r:false},{l:'อ',n:'Pull Day',r:false},
+  {l:'พ',n:'Legs+Core',r:false},{l:'พฤ',n:'Push+Skill',r:false},
+  {l:'ศ',n:'Full+Hybrid',r:false},{l:'ส',n:'Active Rest',r:true},{l:'อา',n:'พัก',r:true}
+];
+
+// Default exercise templates per day per level
+const DEFAULT_PROGRAMS = {
+  1:[
+    [{n:'Wall Chest-to-Wall HS',s:3,r:'20s hold',t:'skill',vid:'kYSZdTNj5OA',rest:60,cues:'มือห่างไหล่\nลำตัวตรงไม่แอ่น\nมองพื้นระหว่างมือ\ncore เกร็ง',note:''},{n:'Pike Push-up',s:3,r:'8',t:'cali',vid:'pkGBpuBYBTU',rest:60,cues:'สะโพกสูง\nศีรษะลงระหว่างมือ\nไหล่เป็นหลัก\nหายใจออก push',note:''},{n:'Knee Push-up',s:3,r:'12',t:'cali',vid:'jWxvty2KROs',rest:60,cues:'ลำตัวตรงตลอด\nอกลงแตะพื้น\nข้อศอกชิดลำตัว 45°\ncore เกร็ง',note:''},{n:'Tricep Dip (เก้าอี้)',s:3,r:'10',t:'cali',vid:'6kALZpdqaJI',rest:60,cues:'ไหล่ห่อไม่ลง\nข้อศอกชี้ข้างหลัง\nลำตัวชิดเก้าอี้\nลงช้า ขึ้นเร็ว',note:''}],
+    [{n:'Dead Hang',s:3,r:'20s',t:'skill',vid:'Nt_UG-D9cms',rest:60,cues:'ไหล่ active ไม่ห้อย\ngrip แน่น\nหายใจปกติ\nshoulder pack',note:''},{n:'Band Assisted Row',s:3,r:'12',t:'cali',vid:'GZbfZ033f74',rest:60,cues:'ดึงศอกไปหลัง\nบีบสะบักตอนสุด\nลำตัวนิ่งไม่โยก\nหน้าอกเป็น pivot',note:''},{n:'Negative Pull-up',s:3,r:'4',t:'cali',vid:'7nGNHY3YCGU',rest:90,cues:'ขึ้นไปด้วยจัมป์\nลงช้า 4-5 วินาที\nไหล่ active ตลอด\nลงสุดยืดแขนเต็ม',note:''},{n:'Band Bicep Curl',s:3,r:'12',t:'cali',vid:'ykJmrZ5v0Oo',rest:45,cues:'ข้อศอกอยู่กับที่\nขึ้นช้า ลงช้ากว่า\nsupinate มือตอนขึ้น\nไม่โยกลำตัว',note:''}],
+    [{n:'Bodyweight Squat',s:3,r:'15',t:'cali',vid:'aclHkVaku9U',rest:60,cues:'เท้ากว้างไหล่\nหัวเข่าตามนิ้วเท้า\nนั่งลงไม่ใช่ไปข้างหน้า\nส้นเท้าติดพื้นตลอด',note:''},{n:'Reverse Lunge',s:3,r:'10/ขา',t:'cali',vid:'xrPteyQLGAo',rest:60,cues:'ก้าวหลังยาว\nเข่าหน้า 90°\nลำตัวตั้งตรง\nเข่าหลังเกือบแตะพื้น',note:''},{n:'Glute Bridge',s:3,r:'15',t:'cali',vid:'OUgsJ8-Vi0E',rest:45,cues:'สะโพกขึ้นสุด บีบก้น\nเท้าวางใต้เข่า\nลงช้า 2 วินาที\nไม่แอ่นหลังส่วนล่าง',note:''},{n:'Plank',s:3,r:'30s',t:'cali',vid:'pvIjChbOqTI',rest:45,cues:'ศอกใต้ไหล่\nลำตัวตรงไม่โก่ง\ncore + กั้นหน้า\nหายใจปกติ',note:''}],
+    [{n:'Wall HS Hold',s:4,r:'20s',t:'skill',vid:'kYSZdTNj5OA',rest:60,cues:'ดันพื้นเต็มแรง\nไหล่กดหู\ncore เกร็ง\nมองพื้นระหว่างมือ',note:''},{n:'Shoulder Tap Plank',s:3,r:'10/ข้าง',t:'cali',vid:'LEZq8zBvnDQ',rest:45,cues:'เท้ากางออกมากขึ้น\ncore lock ลำตัวไม่โยก\ntap เร็วกลับ\nหายใจสม่ำเสมอ',note:''},{n:'Diamond Push-up',s:3,r:'8',t:'cali',vid:'J0DXGHPKb-Y',rest:60,cues:'มือทำรูปเพชร\nข้อศอกชิดลำตัว\nไตรเซ็ปทำงานหลัก\nลงสุดอกแตะมือ',note:''},{n:'Hollow Body Hold',s:3,r:'20s',t:'cali',vid:'LlDNef_Ztsc',rest:45,cues:'หลังล่างติดพื้น\nยกไหล่ + ขาพร้อมกัน\nแขนชิดหู\nหายใจออกค้าง',note:''}],
+    [{n:'DB Overhead Press',s:3,r:'10',t:'weight',vid:'qEwKCR5JCog',rest:75,cues:'ดันตรงขึ้น ไม่เอียง\nล็อก core ไม่แอ่น\nลงช้า 2 วินาที\nข้อศอก 90° ตอนเริ่ม',note:''},{n:'DB Row',s:3,r:'12',t:'weight',vid:'roCP442La9c',rest:60,cues:'ศอกดึงขึ้น บีบสะบัก\nลำตัวขนานพื้น\nไม่หมุนลำตัว\nลงสุดยืดไหล่',note:''},{n:'Goblet Squat',s:3,r:'10',t:'weight',vid:'MeIiIdhvXT4',rest:60,cues:'DB ชิดอก\nเท้ากว้าง ปลายเท้าออก\nนั่งลึกระหว่างขา\nอกยกตลอด',note:''},{n:'Band Pull-apart',s:3,r:'15',t:'cali',vid:'0yFHGPdFMKg',rest:45,cues:'แขนตรงตลอด\nดึงออกเต็ม\nบีบสะบักตอนสุด\nคืนช้า 2 วินาที',note:''}]
+  ],
+  2:[
+    [{n:'Chest-to-Wall HS',s:4,r:'30s hold',t:'skill',vid:'kYSZdTNj5OA',rest:60,cues:'มือห่างไหล่\nลำตัวตรงไม่แอ่น\ncore lock\nนิ้วกางกด',note:''},{n:'Full Push-up',s:4,r:'12',t:'cali',vid:'IODxDxX7oi4',rest:60,cues:'อกแตะพื้น\nศอก 45° ไม่แผ่\nลำตัวตรงตลอด\ncore เกร็ง',note:''},{n:'Archer Push-up',s:3,r:'5/ข้าง',t:'cali',vid:'PwkSqURn7Ik',rest:75,cues:'แขนตรงด้านข้าง\nดันด้วยแขนงอ\nลำตัวตรง\nเปลี่ยนข้างสลับ',note:''},{n:'Pike Push-up',s:4,r:'10',t:'cali',vid:'pkGBpuBYBTU',rest:60,cues:'สะโพกสูง\nศีรษะลงระหว่างมือ\nไหล่เป็นหลัก\nหายใจออก push',note:''}],
+    [{n:'Dead Hang',s:3,r:'30s',t:'skill',vid:'Nt_UG-D9cms',rest:60,cues:'ไหล่ active\ngrip แน่น\nหายใจปกติ\nshoulder pack',note:''},{n:'Assisted Pull-up',s:4,r:'7',t:'cali',vid:'eGo4IYlbE5g',rest:90,cues:'ดึงอกไปหา bar\nศอกลงข้างๆ\nไม่โยกลำตัว\nลงช้า 3 วินาที',note:''},{n:'Inverted Row',s:4,r:'10',t:'cali',vid:'LR9hXUFaRKk',rest:60,cues:'ลำตัวตรงแผ่นกระดาน\nดึงอกแตะ bar\nไหล่ไม่ห้อย\nเท้ากว้างเท่าไหล่',note:''},{n:'Face Pull (band)',s:3,r:'12',t:'cali',vid:'rep-qVOkqgw',rest:45,cues:'ดึงไปที่หน้า\nข้อศอกสูง\nบีบสะบัก\nช้าลงทุกครั้ง',note:''}],
+    [{n:'Jump Squat',s:4,r:'8',t:'cali',vid:'CVaEhXotL7M',rest:60,cues:'นั่งลึกก่อนกระโดด\nลงนุ่ม ดูดซับแรง\nแขนช่วย swing\n착지เข่าไม่ lock',note:''},{n:'Bulgarian Split Squat',s:3,r:'8/ขา',t:'cali',vid:'2C-uNgKwPLE',rest:75,cues:'เท้าหลังบนเก้าอี้\nเข่าหน้า 90°\nลำตัวตั้ง\ncore เกร็ง',note:''},{n:'Nordic Curl (ช่วย)',s:3,r:'5',t:'cali',vid:'d7p_kFBhUcM',rest:90,cues:'ลำตัวตรงขณะลง\nเข่าดันพื้น\nมือรับน้ำหนักตอนลง\nใช้แรงขาขึ้น',note:''},{n:'L-sit Tuck Hold',s:3,r:'10s',t:'skill',vid:'1bJNWBGkCB4',rest:60,cues:'ดันพื้น ยกสะโพก\nเข่าชิดอก\nไหล่กด\ncore max tension',note:''}],
+    [{n:'HS Kick-up Practice',s:5,r:'5 ครั้ง',t:'skill',vid:'7kgSCbHNm8k',rest:60,cues:'มือ active ดันพื้น\nเตะขาแรงและตรง\ncore lock ทันที\nตามองพื้นระหว่างมือ',note:''},{n:'HSPU Negative',s:3,r:'3',t:'skill',vid:'6nBCxCa0PwE',rest:90,cues:'ลงช้า 5 วินาที\nศีรษะแตะพื้นช้าๆ\nไหล่กด core lock\nขึ้นด้วย wall หรือยืน',note:''},{n:'Ab Wheel (knees)',s:3,r:'8',t:'cali',vid:'NqiMWJMa9Dk',rest:60,cues:'ออกช้าๆ core เกร็ง\nหลังล่างไม่ห่อ\nกลับด้วย core\nหายใจออกขณะกลับ',note:''},{n:'Dragon Flag (tuck)',s:3,r:'5',t:'cali',vid:'RqcOCBb4arc',rest:75,cues:'ลำตัวตรงเสมอ\nลงช้า 3 วินาที\ncore total tension\nมือจับแน่นที่เกณฑ์',note:''}],
+    [{n:'Barbell OHP',s:4,r:'8',t:'weight',vid:'CnBmiBqp-AI',rest:90,cues:'bar ผ่านหน้า\ncore เกร็งไม่แอ่น\nดันตรงขึ้น\nลงช้า 2 วินาที',note:''},{n:'Bench Press (DB)',s:4,r:'8',t:'weight',vid:'VmB1G1K7v94',rest:90,cues:'ศอก 45-75°\nอกลงสุด\nดัน full extension\nไม่ bounce บนอก',note:''},{n:'Weighted Pull-up +5kg',s:3,r:'5',t:'weight',vid:'9JE_CQHQ7Oc',rest:120,cues:'full hang ก่อน\nอกไปหา bar\nลงช้า 3 วินาที\npack shoulder',note:''},{n:'Romanian Deadlift',s:3,r:'8',t:'weight',vid:'7j-2GC0tBDI',rest:90,cues:'หลังตรงตลอด\nสะโพกไปข้างหลัง\nbar ชิดขา\nรู้สึกต้นขาหลังยืด',note:''}]
+  ],
+  3:[
+    [{n:'Freestanding HS Attempt',s:5,r:'hold max',t:'skill',vid:'t2zJPnBrB8M',rest:90,cues:'kick-up เบาๆ\nbalance ด้วยนิ้ว\ncore lock max\nอย่ากลัว ล้มไปข้างหน้า',note:''},{n:'Archer Push-up',s:4,r:'8/ข้าง',t:'cali',vid:'PwkSqURn7Ik',rest:75,cues:'แขนตรงด้านข้างตลอด\nลำตัวตรง\nไม่หมุนไหล่\ntempo ช้า 3-1-3',note:''},{n:'Wall HSPU',s:4,r:'5',t:'skill',vid:'6nBCxCa0PwE',rest:90,cues:'head ระหว่างมือ triangle\nดันขึ้น full lock\nลงช้า 3 วินาที\ncore tight ตลอด',note:''},{n:'Ring Dip',s:3,r:'6',t:'cali',vid:'t8PDatMKeBk',rest:90,cues:'ring neutral grip\nลง 90° หยุด\nดันขึ้น full lock\nring ชิดลำตัว',note:''}],
+    [{n:'Tuck Front Lever',s:4,r:'8s',t:'skill',vid:'tiSP_VgUSAw',rest:90,cues:'เข่าชิดอก\nลำตัวขนานพื้น\nไหล่ active pull\nhold ให้นานที่สุด',note:''},{n:'Pull-up full',s:4,r:'8',t:'cali',vid:'eGo4IYlbE5g',rest:90,cues:'full hang ก่อน\nอกไปหา bar\nลงช้า 3 วินาที\nไม่ kip',note:''},{n:'L-sit Pull-up',s:3,r:'5',t:'skill',vid:'1bJNWBGkCB4',rest:90,cues:'ยก L ก่อน pull\ncore เกร็งตลอด\nขาตรง\npull ด้วยหลัง',note:''},{n:'Typewriter Pull-up',s:3,r:'4/ข้าง',t:'cali',vid:'Y3ntFpnBSrI',rest:90,cues:'ขึ้นตรงกลาง\nเลื่อนไปข้าง\nกลับตรงกลาง ลง\nบีบสะบักตอนเลื่อน',note:''}],
+    [{n:'Pistol Squat (ช่วย)',s:4,r:'5/ขา',t:'cali',vid:'vq5-vdgJc0I',rest:90,cues:'จับเสาหรือ TRX ช่วย\nขาตรงยกข้างหน้า\nนั่งลึก ส้นเท้าติดพื้น\nดันจากส้นเท้า',note:''},{n:'Nordic Curl',s:4,r:'6',t:'cali',vid:'d7p_kFBhUcM',rest:90,cues:'ลำตัวตรงขณะลง\nควบคุมช้า max\nมือรับตอนล้ม\nเกร็งต้นขาหลัง',note:''},{n:'Shrimp Squat (ช่วย)',s:3,r:'4/ขา',t:'cali',vid:'TKS3rYRPByw',rest:75,cues:'เข่าหลังชิดส้นเท้า\nลำตัวตรง\nbalance ด้วย core\nนั่งลึก',note:''},{n:'L-sit Parallel Hold',s:3,r:'15s',t:'skill',vid:'1bJNWBGkCB4',rest:60,cues:'ดันพื้น ยกสะโพกสูง\nขาตรงขนานพื้น\nไหล่กด\ncore maximum',note:''}],
+    [{n:'HS Balance Drill',s:6,r:'kick-up',t:'skill',vid:'t2zJPnBrB8M',rest:60,cues:'ฝึก shape ก่อน\nเตะขาขึ้นพร้อมกัน\nbalance นิ้วปรับ\nอย่ากลัวล้ม',note:''},{n:'Strict HSPU (wall)',s:4,r:'4',t:'skill',vid:'6nBCxCa0PwE',rest:120,cues:'ลง slow 4 วินาที\nhead triangle\nดันขึ้น full lock\ncore tight ตลอด',note:''},{n:'Dragon Flag',s:3,r:'5',t:'cali',vid:'RqcOCBb4arc',rest:75,cues:'ลำตัวตรงเสมอ\nลงช้า max\ncore total tension\nขาตรงตลอด',note:''},{n:'Ab Wheel Full',s:3,r:'8',t:'cali',vid:'NqiMWJMa9Dk',rest:75,cues:'ออก slow\nหลังล่างไม่ห่อ\nกลับ core drive\nหายใจออกกลับ',note:''}],
+    [{n:'OHP Heavy 5×5',s:5,r:'5',t:'weight',vid:'CnBmiBqp-AI',rest:120,cues:'bar เส้นตรง\ncore tight\nlock ข้อศอกบน\nกลับช้า',note:''},{n:'Weighted Dip +5kg',s:4,r:'6',t:'weight',vid:'t8PDatMKeBk',rest:90,cues:'ลง parallel หรือต่ำกว่า\nไหล่ไม่ห้อย\nดันขึ้น full\ncore lock',note:''},{n:'Weighted Pull +5kg',s:4,r:'5',t:'weight',vid:'9JE_CQHQ7Oc',rest:120,cues:'full hang\nอกไป bar\nลงช้า\nshoulder pack',note:''},{n:'Front Squat',s:4,r:'5',t:'weight',vid:'m4ytQ8zZXl4',rest:120,cues:'ข้อศอกสูง\nลำตัวตั้งตรง\nนั่งลึก\ncore braced',note:''}]
+  ],
+  4:[
+    [{n:'Freestanding HS 10s',s:5,r:'hold',t:'skill',vid:'t2zJPnBrB8M',rest:90,cues:'shape perfect\nbalance นิ้ว\ncore max\nหายใจปกติ',note:''},{n:'One-arm Push-up (ช่วย)',s:4,r:'5/ข้าง',t:'cali',vid:'4AmEzlWYIno',rest:90,cues:'เท้ากว้างมาก\nมือกลางลำตัว\nลำตัวตรงไม่หมุน\nลงช้า',note:''},{n:'Strict HSPU',s:4,r:'6',t:'skill',vid:'6nBCxCa0PwE',rest:120,cues:'ลงช้า 4 วินาที\nhead triangle\nfull lock บน\ncore max',note:''},{n:'Ring Dip deep',s:4,r:'8',t:'cali',vid:'t8PDatMKeBk',rest:90,cues:'ลงต่ำกว่า parallel\nring ชิดลำตัว\nดันขึ้น lock\nfalse grip',note:''}],
+    [{n:'Front Lever Hold',s:4,r:'8s',t:'skill',vid:'tiSP_VgUSAw',rest:90,cues:'ขาตรง ลำตัวขนาน\nไหล่ active pull\ncore max\nลมหายใจปกติ',note:''},{n:'Weighted Pull +10kg',s:4,r:'5',t:'weight',vid:'9JE_CQHQ7Oc',rest:120,cues:'full hang\nอกไป bar\nลงช้า 4 วินาที\nshoulder pack',note:''},{n:'One-arm Chin (ช่วย)',s:3,r:'3/ข้าง',t:'skill',vid:'6_1AiZ3pHg8',rest:120,cues:'ดึงตรง ไม่หมุน\nelbow ใกล้ลำตัว\nช่วยนิดหน่อยด้วยมืออีกข้าง\nลงช้า',note:''},{n:'Front Lever Row',s:3,r:'5',t:'skill',vid:'tiSP_VgUSAw',rest:90,cues:'hold FL\nดึงบาร์ไปหาอก\nเข่าตรง\nfull extension',note:''}],
+    [{n:'Pistol Squat',s:4,r:'6/ขา',t:'cali',vid:'vq5-vdgJc0I',rest:90,cues:'ส้นเท้าติดพื้น\nนั่งลึกสุด\nลำตัวตรง\nขาข้างหน้าตรง',note:''},{n:'Shrimp Squat',s:4,r:'5/ขา',t:'cali',vid:'TKS3rYRPByw',rest:90,cues:'เข่าหลังชิดส้นเท้า\nลำตัวตรง\nนั่งลึกสุด\nลงช้า',note:''},{n:'Nordic Curl Full',s:4,r:'5',t:'cali',vid:'d7p_kFBhUcM',rest:90,cues:'ลงช้า max control\nลำตัวตรง\nกลับด้วย leg curl\nไม่ใช้มือช่วย',note:''},{n:'V-sit Hold',s:3,r:'10s',t:'skill',vid:'1bJNWBGkCB4',rest:75,cues:'ขา 45° ขึ้น\nดันพื้น\ncore maximum\nหลังตรง',note:''}],
+    [{n:'HS 20s Goal Attempt',s:5,r:'hold',t:'skill',vid:'t2zJPnBrB8M',rest:90,cues:'focus shape\nbalance นิ้ว\ncore lock\nอย่าคิดมาก',note:''},{n:'HS Push-up +elevation',s:4,r:'5',t:'skill',vid:'6nBCxCa0PwE',rest:90,cues:'เท้าบน box\nROM ยาวกว่า\nไหล่ strength++\nลงช้า',note:''},{n:'Dragon Flag Negative',s:3,r:'5',t:'cali',vid:'RqcOCBb4arc',rest:90,cues:'ลงช้า max\nลำตัวตรง\ncore max tension\nจบด้วยการลงแตะพื้น',note:''},{n:'Ab Wheel Full',s:4,r:'10',t:'cali',vid:'NqiMWJMa9Dk',rest:75,cues:'ออก slow\nหลังล่างไม่ห่อ\nกลับ core drive\nควบคุม full ROM',note:''}],
+    [{n:'OHP Max 3×3',s:3,r:'3',t:'weight',vid:'CnBmiBqp-AI',rest:180,cues:'max weight\nform เป๊ะ\ncore max\nrest 3 min',note:''},{n:'Weighted Dip +10kg',s:4,r:'5',t:'weight',vid:'t8PDatMKeBk',rest:120,cues:'ลง parallel\nfull lock บน\ncore lock\nไหล่ไม่ห้อย',note:''},{n:'Weighted Pull +10kg',s:4,r:'5',t:'weight',vid:'9JE_CQHQ7Oc',rest:120,cues:'full hang start\nอกไป bar\nลงช้า 4s\npack shoulder',note:''},{n:'Human Flag Tuck',s:3,r:'5s',t:'skill',vid:'8JDsWMwGdkI',rest:120,cues:'ดันมือล่าง ดึงมือบน\ncore total\nลำตัวขนาน\nเข่าชิดอก',note:''}]
+  ]
+};
+
+let S = JSON.parse(localStorage.getItem('cali_v3')||'null') || {
+  day: new Date().getDay()===0?6:new Date().getDay()-1,
+  lv:1, week:1,
+  sets:{}, logs:[], prs:[],
+  skills:[true,false,false,false,false,false,false,false],
+  sessions:0, streak:0, lastSession:null,
+  bestPu:0, bestHs:0,
+  programs: null // will use DEFAULT_PROGRAMS if null
+};
+// Merge user programs with defaults
+if(!S.programs){
+  S.programs = JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
+}
+
+let editDay=0, editLv=1;
+let editingExIdx=-1; // -1 = new, else index
+let currentTag='cali', currentRest=90;
+let timerInterval=null, timerSecs=90, timerTotal=90, timerRunning=false, tMode='rest', tExName='';
+
+function save(){localStorage.setItem('cali_v3',JSON.stringify(S));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ════════ NAV ════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('bnav-'+id).classList.add('active');
+  if(id==='stats')renderStats();
+  if(id==='log')renderLog();
+  if(id==='edit'){renderEditDayChips();renderEditLvChips();renderEditList();}
+}
+
+// ════════ LEVEL ════════
+function setLv(lv){
+  S.lv=lv;
+  [1,2,3,4].forEach(i=>{
+    const el=document.getElementById('lvc'+i);
+    el.classList.toggle('lv-active',i===lv);
+    el.classList.toggle('active',false);
+  });
+  renderEx();save();
+}
+
+// ════════ DAY CHIPS (today) ════════
+function renderDays(){
+  document.getElementById('dayChips').innerHTML=DAYS_META.map((d,i)=>
+    `<div class="chip ${i===S.day?'active':''} ${d.r?'rest-chip':''}" onclick="selDay(${i})">${d.l}<br><span style="font-size:9px">${d.n}</span></div>`
+  ).join('');
+  document.getElementById('weekLabel').textContent='สัปดาห์ที่ '+S.week;
+}
+function selDay(i){S.day=i;save();renderDays();renderEx();}
+
+// ════════ RENDER EXERCISES (today) ════════
+function renderEx(){
+  const el=document.getElementById('exList');
+  const di=Math.min(S.day,4);
+  if(DAYS_META[S.day].r){
+    el.innerHTML=`<div class="ex-card" style="text-align:center;padding:28px">
+      <div style="font-size:28px;margin-bottom:10px">◡</div>
+      <div style="font-size:15px;font-weight:500;margin-bottom:5px">วันพัก</div>
+      <div style="font-size:11px;color:var(--muted)">ยืดกล้าม 20 นาที + เดิน<br>กล้ามสร้างตอนพัก ไม่ใช่ตอนฝึก</div>
+    </div>`;return;
+  }
+  const exs=S.programs[S.lv][di];
+  if(!exs||exs.length===0){
+    el.innerHTML=`<div class="empty">ยังไม่มีท่าในวันนี้<br>ไปแท็บ ✎ แก้ท่า เพื่อเพิ่มท่าใหม่</div>`;return;
+  }
+  const tagLbl={skill:'SKILL',cali:'CALI',weight:'WEIGHT'};
+  const tagCls={skill:'tag-skill',cali:'tag-cali',weight:'tag-weight'};
+  el.innerHTML=exs.map((ex,ei)=>{
+    const key=`${S.week}-${di}-${S.lv}-${ei}`;
+    const done=S.sets[key]||[];
+    const boxes=Array.from({length:ex.s},(_,si)=>
+      `<div class="set-box ${done.includes(si)?'done':''}" onclick="togSet('${key}',${si},${ex.s})">${done.includes(si)?'✓':si+1}</div>`).join('');
+    const restLbl=ex.rest?`พัก ${ex.rest}s`:'';
+    return `<div class="ex-card">
+      <div class="ex-top"><div class="ex-name">${ex.n}</div><div class="ex-tag ${tagCls[ex.t]||'tag-cali'}">${tagLbl[ex.t]||'CALI'}</div></div>
+      <div class="ex-meta"><span>${ex.s} เซต</span><span>${ex.r}</span>${restLbl?`<span>${restLbl}</span>`:''}</div>
+      ${ex.note?`<div style="font-size:10px;color:var(--muted);margin-bottom:6px">${ex.note}</div>`:''}
+      <div class="ex-sets">${boxes}</div>
+      <div class="ex-actions">
+        <input type="text" id="inp_${ei}" placeholder="note / reps / kg...">
+        <button class="btn-sm btn-timer" onclick="openTimer('${ex.n.replace(/'/g,"\\'")}',${ex.rest||90})">⏱</button>
+        ${ex.vid?`<button class="btn-sm btn-vid" onclick="openVideo('${ex.vid}','${ex.n.replace(/'/g,"\\'")}',${S.lv},${di},${ei})">▶</button>`:''}
+        <button class="btn-sm" onclick="logEntry(${ei},'${ex.n.replace(/'/g,"\\'")}')">บันทึก</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togSet(key,si,total){
+  if(!S.sets[key])S.sets[key]=[];
+  const idx=S.sets[key].indexOf(si);
+  if(idx>=0)S.sets[key].splice(idx,1);
+  else{
+    S.sets[key].push(si);
+    if(S.sets[key].length===total){
+      toast('เซตครบ!');
+      setTimeout(()=>{
+        const di=Math.min(S.day,4);
+        const ex=S.programs[S.lv][di][parseInt(key.split('-')[3])];
+        if(ex)openTimer(ex.n,ex.rest||90);
+      },300);
+    }
+  }
+  checkSession();save();renderEx();
+}
+
+function checkSession(){
+  const di=Math.min(S.day,4);
+  const exs=S.programs[S.lv][di]||[];
+  if(!exs.length)return;
+  let all=true;
+  exs.forEach((ex,ei)=>{const key=`${S.week}-${di}-${S.lv}-${ei}`;if((S.sets[key]||[]).length<ex.s)all=false;});
+  if(all){const today=new Date().toDateString();if(S.lastSession!==today){S.sessions++;S.streak++;S.lastSession=today;toast('เซสชันครบ! Streak '+S.streak+' วัน');updateGoal();save();}}
+}
+
+function logEntry(ei,name){
+  const el=document.getElementById('inp_'+ei);
+  const val=el?el.value:'';if(!val)return;
+  S.logs.unshift({date:new Date().toLocaleDateString('th-TH'),time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),name,val,lv:S.lv});
+  if(S.logs.length>200)S.logs.pop();
+  if(el)el.value='';
+  save();toast('บันทึกแล้ว');
+}
+
+// ════════ EDIT PAGE ════════
+function renderEditDayChips(){
+  document.getElementById('editDayChips').innerHTML=DAYS_META.slice(0,5).map((d,i)=>
+    `<div class="chip ${i===editDay?'active':''}" onclick="setEditDay(${i})">${d.l}<br><span style="font-size:9px">${d.n}</span></div>`
+  ).join('');
+}
+function renderEditLvChips(){
+  document.getElementById('editLvChips').innerHTML=[1,2,3,4].map(lv=>
+    `<div class="chip ${lv===editLv?'lv-active':''}" onclick="setEditLv(${lv})">Lv.${lv}</div>`
+  ).join('');
+}
+function setEditDay(i){editDay=i;renderEditDayChips();renderEditList();}
+function setEditLv(lv){editLv=lv;renderEditLvChips();renderEditList();}
+
+function renderEditList(){
+  const el=document.getElementById('editExList');
+  const exs=S.programs[editLv][editDay]||[];
+  if(!exs.length){el.innerHTML=`<div class="empty" style="padding:20px">ยังไม่มีท่า กด + เพิ่มท่าใหม่</div>`;return;}
+  const tagLbl={skill:'SKILL',cali:'CALI',weight:'WEIGHT'};
+  const tagCls={skill:'tag-skill',cali:'tag-cali',weight:'tag-weight'};
+  el.innerHTML=exs.map((ex,ei)=>`
+    <div class="ex-card">
+      <div class="ex-top">
+        <div class="ex-name">${ex.n}</div>
+        <div class="ex-tag ${tagCls[ex.t]||'tag-cali'}">${tagLbl[ex.t]||'CALI'}</div>
+      </div>
+      <div class="ex-meta"><span>${ex.s} เซต</span><span>${ex.r}</span>${ex.rest?`<span>พัก ${ex.rest}s</span>`:''}</div>
+      ${ex.note?`<div style="font-size:10px;color:var(--muted);margin-bottom:4px">${ex.note}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:6px">
+        ${ei>0?`<button class="btn-sm" onclick="moveEx(${ei},-1)">↑</button>`:''}
+        ${ei<exs.length-1?`<button class="btn-sm" onclick="moveEx(${ei},1)">↓</button>`:''}
+        <button class="btn-sm btn-edit-ex" onclick="openEditModal(${ei})" style="flex:1">✎ แก้ไข</button>
+      </div>
+    </div>`).join('');
+}
+
+function moveEx(idx,dir){
+  const exs=S.programs[editLv][editDay];
+  const ni=idx+dir;
+  if(ni<0||ni>=exs.length)return;
+  [exs[idx],exs[ni]]=[exs[ni],exs[idx]];
+  save();renderEditList();
+}
+
+// ════════ ADD/EDIT MODAL ════════
+function openAddModal(){
+  editingExIdx=-1;
+  document.getElementById('modalTitle').textContent=`เพิ่มท่า — ${DAYS_META[editDay].n} Lv.${editLv}`;
+  document.getElementById('exName').value='';
+  document.getElementById('exSets').value='3';
+  document.getElementById('exReps').value='10';
+  document.getElementById('exVid').value='';
+  document.getElementById('exCues').value='';
+  document.getElementById('exNote').value='';
+  document.getElementById('btnDel').style.display='none';
+  selectTag('cali');selectRest(90);
+  document.getElementById('exModal').classList.add('show');
+}
+
+function openEditModal(idx){
+  editingExIdx=idx;
+  const ex=S.programs[editLv][editDay][idx];
+  document.getElementById('modalTitle').textContent=`แก้ไขท่า — ${DAYS_META[editDay].n} Lv.${editLv}`;
+  document.getElementById('exName').value=ex.n;
+  document.getElementById('exSets').value=ex.s;
+  document.getElementById('exReps').value=ex.r;
+  document.getElementById('exVid').value=ex.vid||'';
+  document.getElementById('exCues').value=ex.cues||'';
+  document.getElementById('exNote').value=ex.note||'';
+  document.getElementById('btnDel').style.display='block';
+  selectTag(ex.t||'cali');selectRest(ex.rest||90);
+  document.getElementById('exModal').classList.add('show');
+}
+
+function closeModal(){document.getElementById('exModal').classList.remove('show');}
+
+function selectTag(t){
+  currentTag=t;
+  ['cali','weight','skill'].forEach(tt=>{
+    const btn=document.getElementById('tag-'+tt);
+    btn.className='tag-opt'+(t===tt?' selected-'+t:'');
+  });
+}
+
+function selectRest(r){
+  currentRest=r;
+  [60,90,120].forEach(rr=>{
+    const btn=document.getElementById('rest-'+rr);
+    if(btn)btn.className='tag-opt'+(r===rr?' selected-cali':'');
+  });
+}
+
+function extractYtId(raw){
+  if(!raw)return '';
+  const m=raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+  if(m)return m[1];
+  if(/^[A-Za-z0-9_-]{11}$/.test(raw.trim()))return raw.trim();
+  return raw.trim();
+}
+
+function saveExercise(){
+  const name=document.getElementById('exName').value.trim();
+  if(!name){toast('กรอกชื่อท่าก่อนนะ');return;}
+  const sets=parseInt(document.getElementById('exSets').value)||3;
+  const reps=document.getElementById('exReps').value.trim()||'10';
+  const vid=extractYtId(document.getElementById('exVid').value.trim());
+  const cues=document.getElementById('exCues').value.trim();
+  const note=document.getElementById('exNote').value.trim();
+  const ex={n:name,s:sets,r:reps,t:currentTag,vid,rest:currentRest,cues,note};
+  const exs=S.programs[editLv][editDay];
+  if(editingExIdx===-1){exs.push(ex);}
+  else{exs[editingExIdx]=ex;}
+  save();closeModal();renderEditList();renderEx();
+  toast(editingExIdx===-1?'เพิ่มท่าแล้ว!':'อัพเดทท่าแล้ว!');
+}
+
+function deleteExercise(){
+  if(!confirm('ลบท่านี้?'))return;
+  S.programs[editLv][editDay].splice(editingExIdx,1);
+  save();closeModal();renderEditList();renderEx();toast('ลบท่าแล้ว');
+}
+
+// ════════ TIMER ════════
+function openTimer(name,restSec){
+  tExName=name;
+  document.getElementById('timerExName').textContent=name;
+  setTMode('rest');
+  timerSecs=restSec||90;timerTotal=timerSecs;
+  updateTimerDisplay();
+  document.getElementById('timerOverlay').classList.add('show');
+}
+function setTMode(m){
+  tMode=m;
+  ['rest','work','custom'].forEach(mm=>document.getElementById('tm-'+mm).classList.toggle('active',mm===m));
+  document.getElementById('customRow').style.display=m==='custom'?'flex':'none';
+  clearInterval(timerInterval);timerRunning=false;
+  document.getElementById('tStartBtn').textContent='เริ่ม';
+  document.getElementById('ringFg').classList.toggle('purple',m==='work');
+  if(m==='rest'){timerSecs=90;timerTotal=90;document.getElementById('timerHint').textContent='พักก่อน เซตหน้า';document.getElementById('timerLbl').textContent='REST TIMER';}
+  else if(m==='work'){timerSecs=0;timerTotal=0;document.getElementById('timerHint').textContent='จับเวลา hold / ท่า';document.getElementById('timerLbl').textContent='WORK TIMER';}
+  else{timerSecs=90;timerTotal=90;document.getElementById('timerHint').textContent='กำหนดเวลาเอง';document.getElementById('timerLbl').textContent='CUSTOM TIMER';}
+  updateTimerDisplay();
+}
+function toggleTimer(){
+  if(tMode==='custom'&&!timerRunning){const m=parseInt(document.getElementById('custMin').value)||0,s=parseInt(document.getElementById('custSec').value)||0;timerSecs=m*60+s;timerTotal=timerSecs;}
+  if(tMode==='work'&&!timerRunning){timerSecs=0;timerTotal=0;}
+  timerRunning=!timerRunning;
+  document.getElementById('tStartBtn').textContent=timerRunning?'หยุด':'เริ่ม';
+  if(timerRunning){
+    timerInterval=setInterval(()=>{
+      if(tMode==='work'){timerSecs++;timerTotal=Math.max(timerTotal,timerSecs);}
+      else{timerSecs--;if(timerSecs<=0){clearInterval(timerInterval);timerRunning=false;document.getElementById('tStartBtn').textContent='เริ่ม';beepVibrate();return;}}
+      updateTimerDisplay();
+    },1000);
+  }else clearInterval(timerInterval);
+}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;document.getElementById('tStartBtn').textContent='เริ่ม';setTMode(tMode);}
+function closeTimer(){clearInterval(timerInterval);timerRunning=false;document.getElementById('timerOverlay').classList.remove('show');}
+function updateTimerDisplay(){
+  const s=Math.abs(timerSecs);
+  document.getElementById('timerNum').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;
+  const pct=timerTotal>0?(tMode==='work'?1:timerSecs/timerTotal):0;
+  document.getElementById('ringFg').style.strokeDashoffset=502*(1-Math.max(0,Math.min(1,pct)));
+}
+function beepVibrate(){
+  if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
+  try{const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);o.start();o.stop(ctx.currentTime+0.5);}catch(e){}
+  toast('หมดเวลา! ไปเซตหน้าได้เลย');
+}
+
+// ════════ VIDEO ════════
+function openVideo(vid,name,lv,di,ei){
+  document.getElementById('videoTitle').textContent=name;
+  document.getElementById('videoFrame').src='https://www.youtube.com/embed/'+vid+'?rel=0&modestbranding=1';
+  const ex=(S.programs[lv]||[])[di]?.[ei];
+  const cues=ex?.cues?ex.cues.split('\n').filter(Boolean):[];
+  document.getElementById('videoCues').innerHTML=cues.length
+    ?cues.map(c=>`<div class="cue-item"><span class="cue-dot">✓</span>${c}</div>`).join('')
+    :'<div class="cue-item" style="color:var(--muted)">ไม่มี form cues บันทึกไว้</div>';
+  document.getElementById('videoModal').classList.add('show');
+}
+function closeVideo(){document.getElementById('videoModal').classList.remove('show');document.getElementById('videoFrame').src='';}
+
+// ════════ SKILL ════════
+function advanceSkill(){
+  const cur=S.skills.filter(Boolean).length;
+  if(cur<8){S.skills[cur]=true;save();toast('ผ่านขั้นที่ '+cur+'!');updateGoal();}
+  else toast('ผ่านทุก phase แล้ว!');
+}
+function updateGoal(){
+  const sp=S.skills.filter(Boolean).length/8,ep=Math.min(S.sessions/60,1);
+  const pct=Math.round((sp*.6+ep*.4)*100);
+  document.getElementById('goalFill').style.width=pct+'%';
+  const m=['เริ่มต้นเลย','กำลัง build foundation','กำลังพัฒนา','เกือบถึงแล้ว!','HANDSTAND READY!'];
+  document.getElementById('goalPct').textContent=pct+'% — '+m[Math.min(Math.floor(pct/25),4)];
+}
+
+// ════════ STATS ════════
+function savePR(){
+  const pu=+document.getElementById('prPu').value||0;
+  const pl=+document.getElementById('prPl').value||0;
+  const hs=+document.getElementById('prHs').value||0;
+  const ohp=+document.getElementById('prOhp').value||0;
+  const dip=+document.getElementById('prDip').value||0;
+  const wt=+document.getElementById('prWt').value||61;
+  const note=document.getElementById('prNote').value||'';
+  if(!pu&&!pl&&!hs&&!ohp){toast('กรอกค่าอย่างน้อย 1 อย่าง');return;}
+  S.prs.push({week:S.week,date:new Date().toLocaleDateString('th-TH'),pu,pl,hs,ohp,dip,wt,note});
+  if(pu>S.bestPu)S.bestPu=pu;
+  if(hs>S.bestHs)S.bestHs=hs;
+  S.week++;
+  save();renderStats();toast('บันทึก PR สัปดาห์ที่ '+(S.week-1)+'!');
+  ['prPu','prPl','prHs','prOhp','prDip','prWt'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('prNote').value='';
+  document.getElementById('weekLabel').textContent='สัปดาห์ที่ '+S.week;
+  updateGoal();
+}
+function renderStats(){
+  document.getElementById('totalSessions').textContent=S.sessions;
+  document.getElementById('currentStreak').textContent=S.streak;
+  document.getElementById('bestPushup').textContent=S.bestPu||'–';
+  document.getElementById('bestHsEl').textContent=S.bestHs?S.bestHs+'s':'–';
+  const hist=S.prs.slice(-8);
+  const chart=document.getElementById('pushChart');
+  if(!hist.length){chart.innerHTML='<div style="font-size:11px;color:var(--muted);margin:auto">ยังไม่มีข้อมูล</div>';return;}
+  const maxPu=Math.max(...hist.map(h=>h.pu),1);
+  chart.innerHTML=hist.map((h,i)=>`<div class="bar-col"><div class="bar-body ${i===hist.length-1?'cur':'past'}" style="height:${Math.round(h.pu/maxPu*58)+8}px"></div><div class="bar-lbl">W${h.week}</div></div>`).join('');
+}
+
+// ════════ LOG ════════
+function renderLog(){
+  const el=document.getElementById('logList');
+  if(!S.logs.length){el.innerHTML='<div class="empty">ยังไม่มีบันทึก<br>กดบันทึกหลังทำแต่ละท่า</div>';return;}
+  el.innerHTML=S.logs.map(e=>`<div class="log-entry"><div><div class="log-move">${e.name}</div><div class="log-date">${e.date} ${e.time} · Lv.${e.lv}</div></div><div class="log-val">${e.val}</div></div>`).join('');
+}
+function clearLog(){if(confirm('ล้างประวัติทั้งหมด?')){S.logs=[];save();renderLog();}}
+
+// ════════ PDF EXPORT ════════
+function exportPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,M=18;let y=20;
+  const newPage=()=>{doc.addPage();y=20;};
+  const chk=(n=20)=>{if(y+n>280)newPage();};
+
+  // Cover
+  doc.setFillColor(10,10,15);doc.rect(0,0,210,297,'F');
+  doc.setFontSize(22);doc.setTextColor(200,245,98);doc.text('CALI TRACKER v3',M,y);y+=10;
+  doc.setFontSize(11);doc.setTextColor(150,150,150);doc.text('รายงานสถิติสำหรับวิเคราะห์ AI',M,y);y+=6;
+  doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text('Export: '+new Date().toLocaleString('th-TH'),M,y);y+=10;
+  doc.setDrawColor(200,245,98);doc.line(M,y,W-M,y);y+=8;
+
+  // Profile
+  doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('ข้อมูลผู้ฝึก',M,y);y+=7;
+  [['น้ำหนัก','61 kg'],['ส่วนสูง','178 cm'],['BMI','19.2'],['ร่างกาย','Ectomorph'],['Level','Lv.'+S.lv],['สัปดาห์ที่',''+S.week],['เป้าหมาย','Handstand + Hybrid Weight Training']].forEach(([k,v])=>{
+    doc.setFontSize(9);doc.setTextColor(100,100,100);doc.text(k+':',M,y);doc.setTextColor(210,210,210);doc.text(v,M+40,y);y+=5.5;
+  });
+  y+=4;doc.setDrawColor(60,60,60);doc.line(M,y,W-M,y);y+=8;
+
+  // Stats
+  chk(30);
+  doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('สถิติสรุป',M,y);y+=7;
+  [['เซสชันทั้งหมด',S.sessions+''],['Streak',S.streak+' วัน'],['Push-up สูงสุด',(S.bestPu||'-')+''],['HS Hold สูงสุด',(S.bestHs?S.bestHs+'s':'-')]].forEach(([k,v])=>{
+    doc.setFontSize(9);doc.setTextColor(100,100,100);doc.text(k+':',M,y);doc.setTextColor(210,210,210);doc.text(v,M+50,y);y+=5.5;
+  });
+  y+=4;doc.line(M,y,W-M,y);y+=8;
+
+  // Custom Programs summary
+  chk(30);
+  doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('โปรแกรมท่าปัจจุบัน (Lv.'+S.lv+')',M,y);y+=7;
+  DAYS_META.slice(0,5).forEach((day,di)=>{
+    chk(20);
+    doc.setFontSize(10);doc.setTextColor(124,106,255);doc.text(day.n+':',M,y);y+=5;
+    const exs=S.programs[S.lv][di]||[];
+    exs.forEach(ex=>{
+      chk(6);
+      doc.setFontSize(8);doc.setTextColor(180,180,180);
+      doc.text('• '+ex.n+' — '+ex.s+' เซต × '+ex.r,M+4,y);y+=4.5;
+    });
+    y+=2;
+  });
+  y+=2;doc.line(M,y,W-M,y);y+=8;
+
+  // PR History
+  if(S.prs.length>0){
+    chk(20);
+    doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('ประวัติ PR รายสัปดาห์',M,y);y+=7;
+    doc.setFontSize(8);doc.setTextColor(120,120,120);
+    ['สป.','วันที่','PU','PL','HS(s)','OHP','Dip','น้ำหนัก'].forEach((h,i)=>doc.text(h,M+[0,10,28,38,48,58,68,78][i],y));
+    y+=4;doc.setDrawColor(50,50,50);doc.line(M,y,W-M,y);y+=4;
+    S.prs.forEach(p=>{
+      chk(8);
+      doc.setFontSize(8);doc.setTextColor(200,200,200);
+      [''+p.week,p.date,p.pu||'-',p.pl||'-',p.hs?p.hs+'s':'-',p.ohp?p.ohp+'kg':'-',p.dip||'-',p.wt?p.wt+'kg':'-'].forEach((v,i)=>doc.text(''+v,M+[0,10,28,38,48,58,68,78][i],y));
+      y+=5;
+      if(p.note){chk(8);doc.setFontSize(7);doc.setTextColor(100,100,100);const nl=doc.splitTextToSize('โน้ต: '+p.note,W-M*2-5);doc.text(nl,M+4,y);y+=nl.length*3.5+1;}
+    });
+    y+=4;doc.line(M,y,W-M,y);y+=8;
+  }
+
+  // Skill path
+  chk(30);
+  doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('Skill Path',M,y);y+=7;
+  ['Wall Plank 60s','Chest-to-Wall HS 25s','Kick-up Freestanding','Freestanding 5s','Freestanding HS 30s ★','Pike PU → HSPU Neg.','OHP 40kg × 5','Strict HSPU 5×3 ★'].forEach((n,i)=>{
+    chk(6);const done=S.skills[i];
+    doc.setFontSize(9);doc.setTextColor(done?200:70,done?245:70,done?98:70);
+    doc.text((done?'[✓] ':'[ ] ')+n,M,y);y+=5.5;
+  });
+  y+=4;doc.line(M,y,W-M,y);y+=8;
+
+  // Recent logs
+  if(S.logs.length>0){
+    chk(20);
+    doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('บันทึกล่าสุด (30 รายการ)',M,y);y+=7;
+    S.logs.slice(0,30).forEach(e=>{
+      chk(8);
+      doc.setFontSize(8);doc.setTextColor(100,100,100);doc.text(e.date+' '+e.time,M,y);
+      doc.setTextColor(190,190,190);const name=doc.splitTextToSize(e.name,70)[0];doc.text(name,M+36,y);
+      doc.setTextColor(200,245,98);doc.text((''+e.val).slice(0,20),M+110,y);
+      y+=5;
+    });
+    y+=4;doc.line(M,y,W-M,y);y+=8;
+  }
+
+  // AI Questions
+  chk(50);
+  doc.setFontSize(12);doc.setTextColor(200,245,98);doc.text('คำถามแนะนำสำหรับ AI',M,y);y+=7;
+  ['1. ความก้าวหน้า PR โดยรวมเป็นอย่างไร? ท่าไหนยังอ่อน?',
+   '2. โปรแกรมท่าที่กรอกเองเหมาะกับ ectomorph 61kg/178cm ไหม?',
+   '3. ควรปรับ volume หรือ intensity อย่างไรสัปดาห์ต่อไป?',
+   '4. Handstand goal จะสำเร็จได้ใน timeline กี่เดือน?',
+   '5. อาหาร/recovery ที่ควรปรับสำหรับออก 5 วัน/สัปดาห์?',
+   '6. ท่าที่กรอกเองมีอะไรที่ sequence ผิด หรือควรปรับลำดับไหม?'].forEach(q=>{
+    chk(8);doc.setFontSize(8);doc.setTextColor(150,150,150);
+    const lines=doc.splitTextToSize(q,W-M*2);doc.text(lines,M,y);y+=lines.length*4+2;
+  });
+
+  chk(10);y+=4;doc.line(M,y,W-M,y);y+=6;
+  doc.setFontSize(7);doc.setTextColor(70,70,70);doc.text('CALI TRACKER v3 — สร้างโดย Claude AI',M,y);
+  doc.save('cali_v3_W'+S.week+'_'+new Date().toLocaleDateString('th-TH').replace(/\//g,'-')+'.pdf');
+  toast('Export PDF เรียบร้อย!');
+}
+
+// ════════ INIT ════════
+renderDays();renderEx();updateGoal();setLv(S.lv);
+document.getElementById('weekLabel').textContent='สัปดาห์ที่ '+S.week;
+</script>
+</body>
+</html>
